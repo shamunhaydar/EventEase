@@ -1,0 +1,56 @@
+{
+    "configurations": [
+        {
+            "type": "coreclr",
+            "request": "launch",
+            "name": "Launch GroovEcoBlazor (watch)",
+            "preLaunchTask": "build",
+            "program": "dotnet",
+            "args": [
+                "watch",
+                "run",
+                "--configuration",
+                "Debug"
+            ],
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal",
+            "launchSettingsFilePath": "${workspaceFolder}/Properties/launchSettings.json",
+            "justMyCode": true,
+            "stopAtEntry": false,
+            "internalConsoleOptions": "neverOpen"
+        },
+        {
+            "type": "coreclr",
+            "request": "launch",
+            "name": "Run (watch, no debug)",
+            "program": "dotnet",
+            "args": [
+                "watch",
+                "run",
+                "--configuration",
+                "Debug"
+            ],
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal",
+            "launchSettingsFilePath": "${workspaceFolder}/Properties/launchSettings.json",
+            "noDebug": true,
+            "internalConsoleOptions": "neverOpen"
+        },
+        {
+            "name": "Attach to Blazor WebAssembly",
+            "type": "blazorwasm",
+            "request": "attach",
+            "url": "http://localhost:5084",
+            "webRoot": "${workspaceFolder}"
+        }
+    ],
+    "compounds": [
+        {
+            "name": "Run and Attach (watch)",
+            "configurations": [
+                "Run (watch, no debug)",
+                "Attach to Blazor WebAssembly"
+            ]
+        }
+    ]
+}

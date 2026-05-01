@@ -1,0 +1,57 @@
+@page "/feedback"
+@inject FeedbackService FeedbackService
+
+<PageTitle>Feedback Form</PageTitle>
+
+@code {
+    private Feedback feedback = new Feedback();
+    private bool isSubmitted = false;
+
+    void HandleSubmit()
+    {
+        FeedbackService.AddFeedback(feedback);
+        feedback = new Feedback();
+        isSubmitted = true;
+    }
+}
+
+<div style="display: flex; flex-direction: row; gap:2rem;">
+    <div>
+        <h2>Feedback Form</h2>
+        <EditForm Model="feedback" OnValidSubmit="HandleSubmit"
+                  style="display: flex; flex-direction: column; gap: 10px; max-width: 400px;">
+            <DataAnnotationsValidator />
+            <ValidationSummary />
+            <InputText @bind-Value="feedback.Name" placeholder="Your Name" />
+            <InputText @bind-Value="feedback.Email" placeholder="Your Email" />
+            <InputTextArea @bind-Value="feedback.Comment" placeholder="Your Feedback" />
+            <button type="submit">Submit Feedback</button>
+        </EditForm>
+    </div>
+
+    <div>
+        <h2>Submitted Feedback</h2>
+        <table class="table">
+
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Comment</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var feedback in FeedbackService.GetFeedbacks())
+                {
+                    <tr>
+                        <td>@feedback.Name</td>
+                        <td>@feedback.Email</td>
+                        <td>@feedback.Comment</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+

@@ -1,0 +1,19 @@
+@page "/recipes"
+@inject DataService DataService
+
+<PageTitle>Recipes</PageTitle>
+
+<h1>Recipes</h1>
+
+<ul>
+    @foreach (Recipe recipe in DataService.GetRecipes())
+    {
+        <li><strong>@recipe.Name</strong> - @recipe.Description
+            <NavLink href="@($"/recipes/{recipe.Id}")">View Details</NavLink>
+        </li>
+    }
+</ul>
+
+<br />
+
+<NavLink href="/addrecipe">Add New Recipe</NavLink>

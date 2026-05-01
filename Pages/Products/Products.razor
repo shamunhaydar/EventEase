@@ -1,0 +1,28 @@
+@page "/products"
+
+@code {
+    // What will happen if i rewrite the ThemeSettings as a string instead of a class?
+    public ThemeSettings ThemeSettings { get; set; } = new ThemeSettings() { ThemeColor = "Violet" };
+
+    protected override void OnInitialized()
+    {
+        ThemeSettings.OnChange += StateHasChanged;
+    }
+
+    public void Dispose()
+    {
+        ThemeSettings.OnChange -= StateHasChanged;
+    }
+}
+
+<h1>Index</h1>
+<hr style="border: 2px solid black; margin-bottom: 2rem;" />
+
+<ReusableComponent />
+<br />
+
+<CascadingValue Value="ThemeSettings">
+    <ReusableComponent />
+</CascadingValue>
+
+

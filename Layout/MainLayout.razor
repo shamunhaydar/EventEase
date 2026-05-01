@@ -1,16 +1,35 @@
-﻿@inherits LayoutComponentBase
-<div class="page">
-    <div class="sidebar">
-        <NavMenu />
-    </div>
+﻿@using Microsoft.VisualBasic
+@inherits LayoutComponentBase
 
-    <main>
-        <div class="top-row px-4">
-            <a href="https://learn.microsoft.com/aspnet/core/" target="_blank">About</a>
+@code {
+    ThemeSettings ThemeSettings = new ThemeSettings();
+
+    protected override void OnInitialized()
+    {
+        ThemeSettings.OnChange += StateHasChanged;
+    }
+
+    public void Dispose()
+    {
+        ThemeSettings.OnChange -= StateHasChanged;
+    }
+}
+
+<CascadingValue Value="ThemeSettings">
+    <div class="page">
+        <div class="sidebar">
+            <NavMenu />
         </div>
 
-        <article class="content px-4">
-            @Body
-        </article>
-    </main>
-</div>
+        <main>
+            <div class="top-row px-4">
+                <a href="https://learn.microsoft.com/aspnet/core/" target="_blank"
+                   style="color: @ThemeSettings.ThemeColor;">About</a>
+            </div>
+
+            <article class="content px-4">
+                @Body
+            </article>
+        </main>
+    </div>
+</CascadingValue>

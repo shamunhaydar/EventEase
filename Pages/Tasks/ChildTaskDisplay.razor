@@ -1,0 +1,18 @@
+<div
+    style="display: flex; justify-content: space-between; padding: 1rem; border: 2px solid #ccc; margin-bottom: 0.5rem;">
+    <p>@TaskName</p>
+    <button @onclick="MarkAsComplete">Mark as Complete</button>
+</div>
+
+@code {
+    [Parameter]
+    public string TaskName { get; set; }
+
+    [Parameter]
+    public EventCallback<string> OnTaskCompleted { get; set; }
+
+    private void MarkAsComplete()
+    {
+        OnTaskCompleted.InvokeAsync(TaskName);
+    }
+}

@@ -1,0 +1,22 @@
+@page "/addrecipe"
+@inject DataService DataService
+@inject NavigationManager NavigationManager
+
+<PageTitle>Add Recipe</PageTitle>
+
+<h1>Add a New Recipe</h1>
+<div style="display: flex; flex-direction: column; gap: 2rem; max-width: 50%;">
+    <input placeholder="Recipe Name" @bind="recipe.Name" />
+    <textarea placeholder="Recipe Description" @bind="recipe.Description" />
+    <button @onclick="SubmitRecipe">Add Recipe</button>
+</div>
+ 
+@code {
+    private Recipe recipe = new Recipe();
+
+    public void SubmitRecipe()
+    {
+        DataService.AddRecipe(recipe);
+        NavigationManager.NavigateTo("/recipes");
+    }
+}
