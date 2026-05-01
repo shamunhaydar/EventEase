@@ -1,0 +1,49 @@
+@page "/events/{Id:int}"
+@inject GroovEcoBlazor.Services.EventService EventService
+
+<PageTitle>Event Details</PageTitle>
+
+@if (CurrentEvent is null)
+{
+    <h1>Event not found</h1>
+    <p>The event you selected does not exist.</p>
+    <NavLink class="btn btn-primary" href="/events">Back to events</NavLink>
+}
+else
+{
+    <section class="page-hero">
+        <div>
+            <p class="page-kicker">Event Details</p>
+            <h1>@CurrentEvent.Name</h1>
+            <p>@CurrentEvent.Description</p>
+        </div>
+    </section>
+
+    <div class="details-layout">
+        <EventCard Event="CurrentEvent" ShowActions="false" />
+
+        <div class="details-panel">
+            <h2>Plan your visit</h2>
+            <p><strong>Date:</strong> @CurrentEvent.Date.ToString("D")</p>
+            <p><strong>Location:</strong> @CurrentEvent.Location</p>
+            <p><strong>Registration:</strong> Continue to the registration page to reserve a seat.</p>
+
+            <div class="details-actions">
+                <NavLink class="btn btn-primary" href="@($"/events/{CurrentEvent.Id}/register")">Register now</NavLink>
+                <NavLink class="btn btn-outline-secondary" href="/events">Back to events</NavLink>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+
+    private GroovEcoBlazor.Models.EventInfo? CurrentEvent;
+
+    protected override void OnParametersSet()
+    {
+        CurrentEvent = EventService.GetEventById(Id);
+    }
+}

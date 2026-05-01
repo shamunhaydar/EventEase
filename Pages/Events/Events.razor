@@ -1,0 +1,42 @@
+@page "/events"
+@inject GroovEcoBlazor.Services.EventService EventService
+
+<PageTitle>EventEase Events</PageTitle>
+
+<section class="page-hero">
+    <div>
+        <p class="page-kicker">EventEase</p>
+        <h1>Upcoming events</h1>
+        <p>Browse mock event data, inspect details, and use the editable card preview to test Blazor binding.</p>
+    </div>
+</section>
+
+<section class="events-layout">
+    <div class="events-grid">
+        @foreach (var eventItem in EventList)
+        {
+            <EventCard Event="eventItem" />
+        }
+    </div>
+
+    @if (FeaturedEvent is not null)
+    {
+        <aside class="events-sidebar">
+            <h2>Two-way binding preview</h2>
+            <p>Update the fields below and the event card refreshes immediately because the inputs are bound directly to the
+                current model.</p>
+                <EventCard Event="FeaturedEvent" EnableEditing="true" ShowActions="false" />
+            </aside>
+        }
+    </section>
+
+@code {
+    private IReadOnlyList<GroovEcoBlazor.Models.EventInfo> EventList = [];
+    private GroovEcoBlazor.Models.EventInfo? FeaturedEvent;
+
+    protected override void OnInitialized()
+    {
+        EventList = EventService.GetEvents();
+        FeaturedEvent = EventService.GetEventById(1);
+    }
+}

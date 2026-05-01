@@ -1,40 +1,17 @@
 ﻿@page "/"
-@using System.ComponentModel.DataAnnotations
 
-<PageTitle>Home</PageTitle>
+<PageTitle>EventEase Home</PageTitle>
 
-<h1>Hello, world!</h1>
+<section class="page-hero">
+    <div>
+        <p class="page-kicker">EventEase</p>
+        <h1>Manage events with a clean Blazor foundation</h1>
+        <p>Start with the event list, move into details, and continue through registration using the routed pages built
+            for this assignment.</p>
+        </div>
 
-Welcome to your new app.
-
-@if (LoggedInUser is not null)
-{
-    <p>User that logged in is: @LoggedInUser</p>
-}
-
-@code {
-    public class UserDetails
-    {
-        [Required(ErrorMessage = "Naam is verplicht")]
-        public string Name { get; set; }
-        [EmailAddress(ErrorMessage = "Email moet correct worden ingevuld")]
-        public string EmailAdress { get; set; }
-    }
-
-    UserDetails userDetails = new UserDetails();
-
-    string LoggedInUser;
-
-    void HandleSubmit()
-    {
-        LoggedInUser = userDetails.Name;
-    }
-}
-
-<EditForm Model="@userDetails" OnValidSubmit="HandleSubmit">
-    <DataAnnotationsValidator />
-    <ValidationSummary />
-    <InputText @bind-Value="userDetails.Name" />
-    <InputText @bind-Value="userDetails.EmailAdress" />
-    <button type="submit" @OnValidSubmit="HandleSubmit">Submit Form</button>
-</EditForm>
+        <div class="hero-actions">
+            <NavLink class="btn btn-primary" href="/events">Browse events</NavLink>
+            <NavLink class="btn btn-outline-secondary" href="/events/1">Open sample details</NavLink>
+        </div>
+    </section>

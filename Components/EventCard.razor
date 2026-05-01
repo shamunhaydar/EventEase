@@ -1,0 +1,55 @@
+@using GroovEcoBlazor.Models
+
+<article class="event-card">
+    <div class="event-card__header">
+        <div>
+            <p class="event-card__eyebrow">Event Preview</p>
+            <h3>@Event.Name</h3>
+        </div>
+        @if (ShowActions)
+        {
+            <NavLink class="btn btn-sm btn-outline-primary" href="@($"/events/{Event.Id}")">View details</NavLink>
+        }
+    </div>
+
+    <div class="event-card__meta">
+        <span>@Event.Date.ToString("dddd, MMM d, yyyy")</span>
+        <span>@Event.Location</span>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(Event.Description))
+    {
+        <p class="event-card__description">@Event.Description</p>
+    }
+
+    @if (EnableEditing)
+    {
+        <EditForm Model="Event">
+            <div class="event-card__editor">
+                <label>
+                    <span>Event Name</span>
+                    <InputText class="form-control" @bind-Value="Event.Name" />
+                </label>
+                <label>
+                    <span>Date</span>
+                    <InputDate class="form-control" @bind-Value="Event.Date" />
+                </label>
+                <label>
+                    <span>Location</span>
+                    <InputText class="form-control" @bind-Value="Event.Location" />
+                </label>
+            </div>
+        </EditForm>
+    }
+</article>
+
+@code {
+    [Parameter, EditorRequired]
+    public EventInfo Event { get; set; } = default!;
+
+    [Parameter]
+    public bool EnableEditing { get; set; }
+
+    [Parameter]
+    public bool ShowActions { get; set; } = true;
+}

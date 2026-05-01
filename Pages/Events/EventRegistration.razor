@@ -1,0 +1,94 @@
+@page "/events/{Id:int}/register"
+@inject GroovEcoBlazor.Services.EventService EventService
+
+<PageTitle>Event Registration</PageTitle>
+
+@if (CurrentEvent is null)
+{
+    <h1>Event not found</h1>
+    <p>The event you selected does not exist.</p>
+    <NavLink class="btn btn-primary" href="/events">Back to events</NavLink>
+}
+else
+{
+    <section class="page-hero">
+        <div>
+            <p class="page-kicker">Registration</p>
+            <h1>Register for @CurrentEvent.Name</h1>
+            <p>Use this page as the starting point for the registration flow in the next activities.</p>
+        </div>
+    </section>
+
+    <div class="details-layout">
+        <EventCard Event="CurrentEvent" ShowActions="false" />
+
+        <EditForm Model="Registration" OnValidSubmit="HandleSubmit" class="details-panel">
+            <DataAnnotationsValidator />
+            <ValidationSummary />
+
+            <label class="form-section">
+                <span>Your Name</span>
+                <InputText class="form-control" @bind-Value="Registration.Name" />
+            </label>
+
+            <label class="form-section">
+                <span>Email</span>
+                <InputText class="form-control" @bind-Value="Registration.Email" />
+            </label>
+
+            <label class="form-section">
+                <span>Attendee Count</span>
+                <InputNumber class="form-control" @bind-Value="Registration.AttendeeCount" />
+            </label>
+
+            <div class="details-actions">
+                <button type="submit" class="btn btn-primary">Submit registration</button>
+                <NavLink class="btn btn-outline-secondary" href="@($"/events/{CurrentEvent.Id}")">Back to details</NavLink>
+            </div>
+
+            @if (!string.IsNullOrWhiteSpace(ConfirmationMessage))
+            {
+                <p class="confirmation-message">@ConfirmationMessage</p>
+            }
+        </EditForm>
+    </div>
+}
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+
+    private GroovEcoBlazor.Models.EventInfo? CurrentEvent;
+    private RegistrationModel Registration = new();
+    private string? ConfirmationMessage;
+
+    protected override void OnParametersSet()
+    {
+        CurrentEvent = EventService.GetEventById(Id);
+        ConfirmationMessage = null;
+        Registration = new RegistrationModel();
+    }
+
+    private void HandleSubmit()
+    {
+        if (CurrentEvent is null)
+        {
+            return;
+        }
+
+        ConfirmationMessage = $"Registration saved for {Registration.Name} at {CurrentEvent.Name}.";
+    }
+
+    private class RegistrationModel
+    {
+        [System.ComponentModel.DataAnnotations.Required]
+        public string Name { get; set; } = string.Empty;
+
+        [System.ComponentModel.DataAnnotations.Required]
+        [System.ComponentModel.DataAnnotations.EmailAddress]
+        public string Email { get; set; } = string.Empty;
+
+        [System.ComponentModel.DataAnnotations.Range(1, 10)]
+        public int AttendeeCount { get; set; } = 1;
+    }
+}

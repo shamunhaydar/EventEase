@@ -1,0 +1,56 @@
+.event-card {
+    background: linear-gradient(180deg, #ffffff 0%, #f4f9f8 100%);
+    border: 1px solid #d3e6e2;
+    border-radius: 1rem;
+    box-shadow: 0 0.75rem 1.5rem rgba(18, 62, 56, 0.08);
+    padding: 1.25rem;
+}
+
+.event-card__header {
+    align-items: start;
+    display: flex;
+    gap: 1rem;
+    justify-content: space-between;
+}
+
+.event-card__eyebrow {
+    color: #4b7c73;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    margin-bottom: 0.35rem;
+    text-transform: uppercase;
+}
+
+.event-card__header h3 {
+    margin: 0;
+}
+
+.event-card__meta {
+    color: #325953;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin: 0.85rem 0;
+}
+
+.event-card__description {
+    color: #355a54;
+    margin-bottom: 1rem;
+}
+
+.event-card__editor {
+    display: grid;
+    gap: 0.9rem;
+}
+
+.event-card__editor label {
+    display: grid;
+    gap: 0.35rem;
+}
+
+.event-card__editor span {
+    color: #23433d;
+    font-size: 0.95rem;
+    font-weight: 600;
+}
