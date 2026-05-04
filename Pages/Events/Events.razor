@@ -8,15 +8,18 @@
         <p class="page-kicker">EventEase</p>
         <h1>Upcoming events</h1>
         <p>Browse mock event data, inspect details, and use the editable card preview to test Blazor binding.</p>
+        @if (EventList.Count > 3)
+        {
+            <p>Showing @EventList.Count generated events for large-list performance testing.</p>
+        }
     </div>
 </section>
 
 <section class="events-layout">
     <div class="events-grid">
-        @foreach (EventInfo eventItem in EventList)
-        {
-            <EventCard Event="eventItem" />
-        }
+        <Virtualize TItem="EventInfo" Items="EventList" Context="eventItem">
+            <EventCard @key="eventItem.Id" Event="eventItem" />
+        </Virtualize>
     </div>
 
     @if (FeaturedEvent is not null)
@@ -31,12 +34,33 @@
     </section>
 
 @code {
-    private IReadOnlyList<GroovEcoBlazor.Models.EventInfo> EventList = [];
+    [SupplyParameterFromQuery]
+    public int? Count { get; set; }
+
+    private List<GroovEcoBlazor.Models.EventInfo> EventList = [];
     private GroovEcoBlazor.Models.EventInfo? FeaturedEvent;
 
-    protected override void OnInitialized()
+    protected override void OnParametersSet()
     {
-        EventList = EventService.GetEvents();
-        FeaturedEvent = EventService.GetEventById(1);
+        int eventCount = Count.GetValueOrDefault();
+        EventList = EventService.GetEvents(eventCount).ToList();
+        FeaturedEvent = CloneEvent(EventList.FirstOrDefault());
+    }
+
+    private static GroovEcoBlazor.Models.EventInfo? CloneEvent(GroovEcoBlazor.Models.EventInfo? eventInfo)
+    {
+        if (eventInfo is null)
+        {
+            return null;
+        }
+
+        return new GroovEcoBlazor.Models.EventInfo
+        {
+            Id = eventInfo.Id,
+            Name = eventInfo.Name,
+            Date = eventInfo.Date,
+            Location = eventInfo.Location,
+            Description = eventInfo.Description
+        };
     }
 }
