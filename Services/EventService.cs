@@ -1,6 +1,6 @@
-using GroovEcoBlazor.Models;
+using EventEase.Models;
 
-namespace GroovEcoBlazor.Services;
+namespace EventEase.Services;
 
 public class EventService
 {

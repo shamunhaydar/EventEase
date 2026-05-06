@@ -1,4 +1,4 @@
-namespace GroovEcoBlazor.Models;
+namespace EventEase.Models;
 
 public class EventInfo
 {
