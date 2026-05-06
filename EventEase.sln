@@ -10,13 +10,37 @@ EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
+		Debug|x64 = Debug|x64
+		Debug|x86 = Debug|x86
 		Release|Any CPU = Release|Any CPU
+		Release|x64 = Release|x64
+		Release|x86 = Release|x86
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
 		{DD37008D-3A8B-C0A8-97B8-0EAA72AB8FCA}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{DD37008D-3A8B-C0A8-97B8-0EAA72AB8FCA}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{DD37008D-3A8B-C0A8-97B8-0EAA72AB8FCA}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{DD37008D-3A8B-C0A8-97B8-0EAA72AB8FCA}.Debug|x64.Build.0 = Debug|Any CPU
+		{DD37008D-3A8B-C0A8-97B8-0EAA72AB8FCA}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{DD37008D-3A8B-C0A8-97B8-0EAA72AB8FCA}.Debug|x86.Build.0 = Debug|Any CPU
 		{DD37008D-3A8B-C0A8-97B8-0EAA72AB8FCA}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{DD37008D-3A8B-C0A8-97B8-0EAA72AB8FCA}.Release|Any CPU.Build.0 = Release|Any CPU
+		{DD37008D-3A8B-C0A8-97B8-0EAA72AB8FCA}.Release|x64.ActiveCfg = Release|Any CPU
+		{DD37008D-3A8B-C0A8-97B8-0EAA72AB8FCA}.Release|x64.Build.0 = Release|Any CPU
+		{DD37008D-3A8B-C0A8-97B8-0EAA72AB8FCA}.Release|x86.ActiveCfg = Release|Any CPU
+		{DD37008D-3A8B-C0A8-97B8-0EAA72AB8FCA}.Release|x86.Build.0 = Release|Any CPU
+		{BCC8F988-759A-49FB-BFB7-84D40CC46644}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{BCC8F988-759A-49FB-BFB7-84D40CC46644}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{BCC8F988-759A-49FB-BFB7-84D40CC46644}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{BCC8F988-759A-49FB-BFB7-84D40CC46644}.Debug|x64.Build.0 = Debug|Any CPU
+		{BCC8F988-759A-49FB-BFB7-84D40CC46644}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{BCC8F988-759A-49FB-BFB7-84D40CC46644}.Debug|x86.Build.0 = Debug|Any CPU
+		{BCC8F988-759A-49FB-BFB7-84D40CC46644}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{BCC8F988-759A-49FB-BFB7-84D40CC46644}.Release|Any CPU.Build.0 = Release|Any CPU
+		{BCC8F988-759A-49FB-BFB7-84D40CC46644}.Release|x64.ActiveCfg = Release|Any CPU
+		{BCC8F988-759A-49FB-BFB7-84D40CC46644}.Release|x64.Build.0 = Release|Any CPU
+		{BCC8F988-759A-49FB-BFB7-84D40CC46644}.Release|x86.ActiveCfg = Release|Any CPU
+		{BCC8F988-759A-49FB-BFB7-84D40CC46644}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

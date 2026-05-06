@@ -1,17 +1,116 @@
 ﻿@page "/"
+@inject EventService EventService
+@inject EventSessionService EventSessionService
 
 <PageTitle>EventEase Home</PageTitle>
 
-<section class="page-hero">
+<section class="page-hero page-hero--home">
     <div>
         <p class="page-kicker">EventEase</p>
-        <h1>Manage events with a clean Blazor foundation</h1>
-        <p>Start with the event list, move into details, and continue through registration using the routed pages built
-            for this assignment.</p>
+        <h1>Launch-ready event operations in one focused flow</h1>
+        <p>Browse events, register attendees with validation, and keep session progress intact as users move across the
+            app.</p>
         </div>
 
         <div class="hero-actions">
             <NavLink class="btn btn-primary" href="/events">Browse events</NavLink>
-            <NavLink class="btn btn-outline-secondary" href="/events/1">Open sample details</NavLink>
+            @if (SessionSummary.LastViewedEventId is int lastViewedEventId)
+            {
+                <NavLink class="btn btn-outline-secondary" href="@($"/events/{lastViewedEventId}")">Resume last event</NavLink>
+            }
         </div>
     </section>
+
+    <section class="dashboard-grid">
+        <div class="dashboard-panel">
+            <h2>Session tracker</h2>
+            @if (SessionSummary.RegisteredEventCount == 0)
+            {
+                <p>No registrations yet. Start from the event list to create a session-backed registration.</p>
+            }
+            else
+            {
+                <div class="stat-grid">
+                    <div>
+                        <span class="stat-value">@SessionSummary.RegisteredEventCount</span>
+                        <span class="stat-label">Registered events</span>
+                    </div>
+                    <div>
+                        <span class="stat-value">@SessionSummary.ReservedAttendeeCount</span>
+                        <span class="stat-label">Reserved seats</span>
+                    </div>
+                    <div>
+                        <span class="stat-value">@SessionSummary.CheckedInAttendeeCount</span>
+                        <span class="stat-label">Checked in</span>
+                    </div>
+                </div>
+                <p class="session-meta">Last activity: @SessionSummary.LastActivityUtc.ToLocalTime().ToString("f")</p>
+            }
+        </div>
+
+        <div class="dashboard-panel dashboard-panel--accent">
+            <h2>Deployment checklist</h2>
+            <ul class="checklist">
+                <li>Validated registration form with field-level errors</li>
+                <li>Session-backed state persisted in browser storage</li>
+                <li>Attendance tracking exposed in event details</li>
+            </ul>
+        </div>
+    </section>
+
+    <section>
+        <div class="section-heading">
+            <div>
+                <p class="page-kicker">Upcoming</p>
+                <h2>Priority events</h2>
+            </div>
+            <NavLink class="btn btn-outline-secondary" href="/events">View all</NavLink>
+        </div>
+
+        <div class="events-grid events-grid--featured">
+            @foreach (EventInfo eventItem in FeaturedEvents)
+            {
+                <div class="event-listing">
+                    <EventCard Event="eventItem" />
+                    <div class="event-listing__footer">
+                        <span
+                            class="attendance-pill @(GetAttendance(eventItem.Id).IsRegistered ? "attendance-pill--active" : string.Empty)">
+                            @GetAttendanceText(eventItem.Id)
+                        </span>
+                        <NavLink class="btn btn-sm btn-outline-primary" href="@($"/events/{eventItem.Id}/register")">Register
+                        </NavLink>
+                    </div>
+                </div>
+            }
+        </div>
+    </section>
+
+@code {
+    private List<EventInfo> FeaturedEvents = [];
+    private EventSessionSummary SessionSummary = new();
+    private Dictionary<int, EventAttendanceSummary> AttendanceByEvent = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        await EventSessionService.EnsureInitializedAsync();
+        FeaturedEvents = EventService.GetEvents().Take(3).ToList();
+        SessionSummary = EventSessionService.GetSessionSummary();
+        AttendanceByEvent = FeaturedEvents.ToDictionary(eventInfo => eventInfo.Id, eventInfo =>
+EventSessionService.GetAttendanceSummary(eventInfo.Id));
+    }
+
+    private EventAttendanceSummary GetAttendance(int eventId)
+    {
+        return AttendanceByEvent.TryGetValue(eventId, out EventAttendanceSummary? attendance)
+            ? attendance
+            : new EventAttendanceSummary { EventId = eventId };
+    }
+
+    private string GetAttendanceText(int eventId)
+    {
+        EventAttendanceSummary attendance = GetAttendance(eventId);
+        return attendance.IsRegistered
+            ? $"{attendance.ReservedAttendees} seat(s) reserved"
+            : "Open registration";
+    }
+}

@@ -1,5 +1,6 @@
 @page "/events/{Id:int}"
-@inject GroovEcoBlazor.Services.EventService EventService
+@inject EventService EventService
+@inject EventSessionService EventSessionService
 
 <PageTitle>Event Details</PageTitle>
 
@@ -23,27 +24,93 @@ else
         <EventCard Event="CurrentEvent" ShowActions="false" />
 
         <div class="details-panel">
-            <h2>Plan your visit</h2>
+            <h2>Attendance tracker</h2>
             <p><strong>Date:</strong> @CurrentEvent.Date.ToString("D")</p>
             <p><strong>Location:</strong> @CurrentEvent.Location</p>
-            <p><strong>Registration:</strong> Continue to the registration page to reserve a seat.</p>
 
-            <div class="details-actions">
-                <NavLink class="btn btn-primary" href="@($"/events/{CurrentEvent.Id}/register")">Register now</NavLink>
-                <NavLink class="btn btn-outline-secondary" href="/events">Back to events</NavLink>
+            @if (AttendanceSummary.IsRegistered && Registration is not null)
+            {
+                <p><strong>Registrant:</strong> @Registration.RegistrantName (@Registration.RegistrantEmail)</p>
+                <p><strong>Reserved seats:</strong> @AttendanceSummary.ReservedAttendees</p>
+                <p><strong>Checked in:</strong> @AttendanceSummary.CheckedInAttendees</p>
+
+                <label class="form-section">
+                    <span>Checked-in attendees</span>
+                    <InputNumber class="form-control" @bind-Value="CheckedInAttendeesInput" min="0"
+                                 max="@AttendanceSummary.ReservedAttendees" />
+                </label>
+
+                <div class="details-actions">
+                    <button type="button" class="btn btn-primary" @onclick="UpdateAttendanceAsync">Save attendance</button>
+                    <button type="button" class="btn btn-outline-secondary" @onclick="MarkAllCheckedInAsync">Check in
+                        everyone</button>
+                    </div>
+                }
+            else
+                {
+                    <p><strong>Registration:</strong> Continue to the registration page to reserve a seat.</p>
+                }
+
+                @if (!string.IsNullOrWhiteSpace(StatusMessage))
+                {
+                    <p class="status-message status-message--success">@StatusMessage</p>
+                }
+
+                <div class="details-actions">
+                    <NavLink class="btn btn-primary" href="@($"/events/{CurrentEvent.Id}/register")">
+                        @(AttendanceSummary.IsRegistered ? "Update registration" : "Register now")
+                    </NavLink>
+                    <NavLink class="btn btn-outline-secondary" href="/events">Back to events</NavLink>
+                </div>
             </div>
         </div>
-    </div>
-}
+    }
 
 @code {
     [Parameter]
     public int Id { get; set; }
 
-    private GroovEcoBlazor.Models.EventInfo? CurrentEvent;
+    private EventInfo? CurrentEvent;
+    private EventRegistrationRecord? Registration;
+    private EventAttendanceSummary AttendanceSummary = new();
+    private int CheckedInAttendeesInput;
+    private string? StatusMessage;
 
-    protected override void OnParametersSet()
+    protected override async Task OnParametersSetAsync()
     {
         CurrentEvent = EventService.GetEventById(Id);
+        if (CurrentEvent is null)
+        {
+            return;
+        }
+
+        await EventSessionService.EnsureInitializedAsync();
+        await EventSessionService.TrackEventViewAsync(CurrentEvent.Id);
+        RefreshAttendance();
+    }
+
+    private async Task UpdateAttendanceAsync()
+    {
+        if (CurrentEvent is null)
+        {
+            return;
+        }
+
+        await EventSessionService.SetAttendanceAsync(CurrentEvent.Id, CheckedInAttendeesInput);
+        RefreshAttendance();
+        StatusMessage = "Attendance saved.";
+    }
+
+    private Task MarkAllCheckedInAsync()
+    {
+        CheckedInAttendeesInput = AttendanceSummary.ReservedAttendees;
+        return UpdateAttendanceAsync();
+    }
+
+    private void RefreshAttendance()
+    {
+        Registration = EventSessionService.GetRegistration(Id);
+        AttendanceSummary = EventSessionService.GetAttendanceSummary(Id);
+        CheckedInAttendeesInput = AttendanceSummary.CheckedInAttendees;
     }
 }

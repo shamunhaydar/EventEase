@@ -28,6 +28,16 @@
         <a href="." class="reload">Reload</a>
         <span class="dismiss">🗙</span>
     </div>
+    <script>
+        window.eventEaseSessionStore = {
+            get: function (key) {
+                return window.sessionStorage.getItem(key);
+            },
+            set: function (key, value) {
+                window.sessionStorage.setItem(key, value);
+            }
+        };
+    </script>
     <script src="_framework/blazor.webassembly#[.{fingerprint}].js"></script>
 </body>
 

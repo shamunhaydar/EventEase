@@ -1,5 +1,6 @@
 @page "/events"
-@inject GroovEcoBlazor.Services.EventService EventService
+@inject EventService EventService
+@inject EventSessionService EventSessionService
 
 <PageTitle>EventEase Events</PageTitle>
 
@@ -7,7 +8,7 @@
     <div>
         <p class="page-kicker">EventEase</p>
         <h1>Upcoming events</h1>
-        <p>Browse mock event data, inspect details, and use the editable card preview to test Blazor binding.</p>
+        <p>Browse events, track session-backed registrations, and review attendance before users arrive.</p>
         @if (EventList.Count > 3)
         {
             <p>Showing @EventList.Count generated events for large-list performance testing.</p>
@@ -18,43 +19,108 @@
 <section class="events-layout">
     <div class="events-grid">
         <Virtualize TItem="EventInfo" Items="EventList" Context="eventItem">
-            <EventCard @key="eventItem.Id" Event="eventItem" />
+            <div class="event-listing" @key="eventItem.Id">
+                <EventCard Event="eventItem" />
+                <div class="event-listing__footer">
+                    <span class="attendance-pill @(GetAttendance(eventItem.Id).IsRegistered ? "attendance-pill--active" : string.Empty)">
+                        @GetAttendanceText(eventItem.Id)
+                    </span>
+                    <NavLink class="btn btn-sm btn-outline-primary" href="@($"/events/{eventItem.Id}/register")">
+                        @(GetAttendance(eventItem.Id).IsRegistered ? "Edit registration" : "Register")
+                    </NavLink>
+                </div>
+            </div>
         </Virtualize>
     </div>
 
-    @if (FeaturedEvent is not null)
-    {
-        <aside class="events-sidebar">
-            <h2>Two-way binding preview</h2>
-            <p>Update the fields below and the event card refreshes immediately because the inputs are bound directly to the
-                current model.</p>
-                <EventCard Event="FeaturedEvent" EnableEditing="true" ShowActions="false" />
-            </aside>
+    <aside class="events-sidebar">
+        <h2>User session tracker</h2>
+        @if (SessionSummary.RegisteredEventCount == 0)
+        {
+            <p>No active registrations in this browser session yet.</p>
         }
-    </section>
+        else
+        {
+            <div class="stat-grid">
+                <div>
+                    <span class="stat-value">@SessionSummary.RegisteredEventCount</span>
+                    <span class="stat-label">Registered events</span>
+                </div>
+                <div>
+                    <span class="stat-value">@SessionSummary.ReservedAttendeeCount</span>
+                    <span class="stat-label">Reserved seats</span>
+                </div>
+                <div>
+                    <span class="stat-value">@SessionSummary.CheckedInAttendeeCount</span>
+                    <span class="stat-label">Checked in</span>
+                </div>
+            </div>
+            @if (SessionSummary.LastViewedEventId is int lastViewedEventId)
+            {
+                <NavLink class="btn btn-primary" href="@($"/events/{lastViewedEventId}")">Resume last event</NavLink>
+            }
+        }
+
+        @if (FeaturedEvent is not null)
+        {
+            <div class="sidebar-section">
+                <h3>Editable preview</h3>
+                <p>Use this sample card to verify binding and layout behavior without affecting stored session data.</p>
+                <EventCard Event="FeaturedEvent" EnableEditing="true" ShowActions="false" />
+            </div>
+        }
+    </aside>
+</section>
 
 @code {
     [SupplyParameterFromQuery]
     public int? Count { get; set; }
 
-    private List<GroovEcoBlazor.Models.EventInfo> EventList = [];
-    private GroovEcoBlazor.Models.EventInfo? FeaturedEvent;
+    private List<EventInfo> EventList = [];
+    private EventInfo? FeaturedEvent;
+    private Dictionary<int, EventAttendanceSummary> AttendanceByEvent = [];
+    private EventSessionSummary SessionSummary = new();
 
-    protected override void OnParametersSet()
+    protected override async Task OnParametersSetAsync()
     {
+        await EventSessionService.EnsureInitializedAsync();
         int eventCount = Count.GetValueOrDefault();
         EventList = EventService.GetEvents(eventCount).ToList();
         FeaturedEvent = CloneEvent(EventList.FirstOrDefault());
+        AttendanceByEvent = EventList.ToDictionary(eventInfo => eventInfo.Id, eventInfo => EventSessionService.GetAttendanceSummary(eventInfo.Id));
+        SessionSummary = EventSessionService.GetSessionSummary();
     }
 
-    private static GroovEcoBlazor.Models.EventInfo? CloneEvent(GroovEcoBlazor.Models.EventInfo? eventInfo)
+    private EventAttendanceSummary GetAttendance(int eventId)
+    {
+        return AttendanceByEvent.TryGetValue(eventId, out EventAttendanceSummary? attendance)
+            ? attendance
+            : new EventAttendanceSummary { EventId = eventId };
+    }
+
+    private string GetAttendanceText(int eventId)
+    {
+        EventAttendanceSummary attendance = GetAttendance(eventId);
+        if (!attendance.IsRegistered)
+        {
+            return "Open registration";
+        }
+
+        string attendanceSuffix = attendance.CheckedInAttendees > 0
+            ? $" • {attendance.CheckedInAttendees} checked in"
+            : string.Empty;
+
+        return $"{attendance.ReservedAttendees} seat(s) reserved{attendanceSuffix}";
+    }
+
+    private static EventInfo? CloneEvent(EventInfo? eventInfo)
     {
         if (eventInfo is null)
         {
             return null;
         }
 
-        return new GroovEcoBlazor.Models.EventInfo
+        return new EventInfo
         {
             Id = eventInfo.Id,
             Name = eventInfo.Name,

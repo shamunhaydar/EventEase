@@ -1,35 +1,17 @@
-﻿@using Microsoft.VisualBasic
-@inherits LayoutComponentBase
+﻿@inherits LayoutComponentBase
 
-@code {
-    ThemeSettings ThemeSettings = new ThemeSettings();
+<div class="page">
+    <div class="sidebar">
+        <NavMenu />
+    </div>
 
-    protected override void OnInitialized()
-    {
-        ThemeSettings.OnChange += StateHasChanged;
-    }
-
-    public void Dispose()
-    {
-        ThemeSettings.OnChange -= StateHasChanged;
-    }
-}
-
-<CascadingValue Value="ThemeSettings">
-    <div class="page">
-        <div class="sidebar">
-            <NavMenu />
+    <main>
+        <div class="top-row px-4">
+            <span class="top-row__label">EventEase deployment candidate</span>
         </div>
 
-        <main>
-            <div class="top-row px-4">
-                <a href="https://learn.microsoft.com/aspnet/core/" target="_blank"
-                   style="color: @ThemeSettings.ThemeColor;">About</a>
-            </div>
-
-            <article class="content px-4">
-                @Body
-            </article>
-        </main>
-    </div>
-</CascadingValue>
+        <article class="content px-4">
+            @Body
+        </article>
+    </main>
+</div>

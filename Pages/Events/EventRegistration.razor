@@ -1,5 +1,8 @@
 @page "/events/{Id:int}/register"
-@inject GroovEcoBlazor.Services.EventService EventService
+@using System.ComponentModel.DataAnnotations
+@implements IDisposable
+@inject EventService EventService
+@inject EventSessionService EventSessionService
 
 <PageTitle>Event Registration</PageTitle>
 
@@ -15,80 +18,168 @@ else
         <div>
             <p class="page-kicker">Registration</p>
             <h1>Register for @CurrentEvent.Name</h1>
-            <p>Use this page as the starting point for the registration flow in the next activities.</p>
+            <p>Submit a validated registration and keep the attendee details available for the rest of the session.</p>
         </div>
     </section>
 
     <div class="details-layout">
         <EventCard Event="CurrentEvent" ShowActions="false" />
 
-        <EditForm Model="Registration" OnValidSubmit="HandleSubmit" class="details-panel">
+        <EditForm EditContext="EditContext" OnValidSubmit="HandleSubmitAsync" class="details-panel">
             <DataAnnotationsValidator />
             <ValidationSummary />
 
-            <label class="form-section">
-                <span>Your Name</span>
-                <InputText class="form-control" @bind-Value="Registration.Name" />
-            </label>
-
-            <label class="form-section">
-                <span>Email</span>
-                <InputText class="form-control" @bind-Value="Registration.Email" />
-            </label>
-
-            <label class="form-section">
-                <span>Attendee Count</span>
-                <InputNumber class="form-control" @bind-Value="Registration.AttendeeCount" />
-            </label>
-
-            <div class="details-actions">
-                <button type="submit" class="btn btn-primary">Submit registration</button>
-                <NavLink class="btn btn-outline-secondary" href="@($"/events/{CurrentEvent.Id}")">Back to details</NavLink>
-            </div>
-
-            @if (!string.IsNullOrWhiteSpace(ConfirmationMessage))
+            @if (ExistingRegistration is not null)
             {
-                <p class="confirmation-message">@ConfirmationMessage</p>
-            }
-        </EditForm>
-    </div>
-}
+                <p class="session-meta">Existing registration found. Updating this form will replace the saved details for this
+                    event.</p>
+                }
+
+                <label class="form-section">
+                    <span>Your Name</span>
+                    <InputText class="form-control" @bind-Value="Registration.Name" />
+                    <ValidationMessage For="@(() => Registration.Name)" />
+                </label>
+
+                <label class="form-section">
+                    <span>Email</span>
+                    <InputText class="form-control" @bind-Value="Registration.Email" />
+                    <ValidationMessage For="@(() => Registration.Email)" />
+                </label>
+
+                <label class="form-section">
+                    <span>Attendee Count</span>
+                    <InputNumber class="form-control" @bind-Value="Registration.AttendeeCount" />
+                    <ValidationMessage For="@(() => Registration.AttendeeCount)" />
+                </label>
+
+                <div class="details-actions">
+                    <button type="submit" class="btn btn-primary" disabled="@IsSubmitting">
+                        @(IsSubmitting ? "Saving..." : "Submit registration")
+                    </button>
+                    <NavLink class="btn btn-outline-secondary" href="@($"/events/{CurrentEvent.Id}")">Back to details</NavLink>
+                </div>
+
+                @if (!string.IsNullOrWhiteSpace(FormMessage))
+                {
+                    <p class="@FormMessageCssClass">@FormMessage</p>
+                }
+            </EditForm>
+        </div>
+    }
 
 @code {
     [Parameter]
     public int Id { get; set; }
 
-    private GroovEcoBlazor.Models.EventInfo? CurrentEvent;
-    private RegistrationModel Registration = new();
-    private string? ConfirmationMessage;
+    private EventInfo? CurrentEvent;
+    private EventRegistrationInput Registration = new();
+    private EditContext EditContext = default!;
+    private ValidationMessageStore? MessageStore;
+    private EventRegistrationRecord? ExistingRegistration;
+    private string? FormMessage;
+    private string FormMessageCssClass = "status-message status-message--success";
+    private bool IsSubmitting;
 
-    protected override void OnParametersSet()
+    protected override async Task OnParametersSetAsync()
     {
+        await EventSessionService.EnsureInitializedAsync();
         CurrentEvent = EventService.GetEventById(Id);
-        ConfirmationMessage = null;
-        Registration = new RegistrationModel();
-    }
+        FormMessage = null;
 
-    private void HandleSubmit()
-    {
         if (CurrentEvent is null)
         {
             return;
         }
 
-        ConfirmationMessage = $"Registration saved for {Registration.Name} at {CurrentEvent.Name}.";
+        ExistingRegistration = EventSessionService.GetRegistration(Id);
+        Registration = ExistingRegistration is null
+            ? EventSessionService.CreateRegistrationDraft()
+            : new EventRegistrationInput
+            {
+                Name = ExistingRegistration.RegistrantName,
+                Email = ExistingRegistration.RegistrantEmail,
+                AttendeeCount = ExistingRegistration.AttendeeCount
+            };
+
+        ResetEditContext();
+        await EventSessionService.TrackEventViewAsync(CurrentEvent.Id);
     }
 
-    private class RegistrationModel
+    private async Task HandleSubmitAsync()
     {
-        [System.ComponentModel.DataAnnotations.Required]
-        public string Name { get; set; } = string.Empty;
+        if (CurrentEvent is null || MessageStore is null)
+        {
+            return;
+        }
 
-        [System.ComponentModel.DataAnnotations.Required]
-        [System.ComponentModel.DataAnnotations.EmailAddress]
-        public string Email { get; set; } = string.Empty;
+        IsSubmitting = true;
+        FormMessage = null;
+        MessageStore.Clear();
 
-        [System.ComponentModel.DataAnnotations.Range(1, 10)]
-        public int AttendeeCount { get; set; } = 1;
+        IReadOnlyList<ValidationResult> validationResults = await EventSessionService.RegisterAsync(CurrentEvent, Registration);
+        if (validationResults.Count > 0)
+        {
+            foreach (ValidationResult validationResult in validationResults)
+            {
+                if (validationResult.MemberNames.Any())
+                {
+                    foreach (string memberName in validationResult.MemberNames)
+                    {
+                        MessageStore.Add(EditContext.Field(memberName), validationResult.ErrorMessage ?? "Invalid value.");
+                    }
+
+                    continue;
+                }
+
+                MessageStore.Add(new FieldIdentifier(Registration, string.Empty), validationResult.ErrorMessage ?? "Invalid submission.");
+            }
+
+            EditContext.NotifyValidationStateChanged();
+            FormMessage = "Please correct the highlighted fields and try again.";
+            FormMessageCssClass = "status-message status-message--error";
+            IsSubmitting = false;
+            return;
+        }
+
+        ExistingRegistration = EventSessionService.GetRegistration(CurrentEvent.Id);
+        FormMessage = $"Registration saved for {Registration.Name} at {CurrentEvent.Name}.";
+        FormMessageCssClass = "status-message status-message--success";
+        IsSubmitting = false;
+    }
+
+    private void ResetEditContext()
+    {
+        if (EditContext is not null)
+        {
+            EditContext.OnValidationRequested -= HandleValidationRequested;
+            EditContext.OnFieldChanged -= HandleFieldChanged;
+        }
+
+        EditContext = new EditContext(Registration);
+        MessageStore = new ValidationMessageStore(EditContext);
+        EditContext.OnValidationRequested += HandleValidationRequested;
+        EditContext.OnFieldChanged += HandleFieldChanged;
+    }
+
+    private void HandleValidationRequested(object? sender, ValidationRequestedEventArgs args)
+    {
+        MessageStore?.Clear();
+    }
+
+    private void HandleFieldChanged(object? sender, FieldChangedEventArgs args)
+    {
+        MessageStore?.Clear(args.FieldIdentifier);
+    }
+
+    public void Dispose()
+    {
+        if (EditContext is null)
+        {
+            return;
+        }
+
+        EditContext.OnValidationRequested -= HandleValidationRequested;
+        EditContext.OnFieldChanged -= HandleFieldChanged;
     }
 }
